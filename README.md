@@ -66,7 +66,8 @@ npm start
 
 画面采用 18:9 横屏双区构图，彻底摒弃日历、翻页钟与高饱和霓虹炫光：
 
-- **左侧 · 3D 轨道核心（Orbital Core）**：测地线球体（`geodesic`）、三轴陀螺环（`gyro`）、晶体晶格（`lattice`）每 60 秒自动丝滑交叉形态变换，支持冰青×琥珀 / 冷铂×霓紫 / 战术琥珀三套克制色系；
+- **左侧 · 3D 轨道核心（Orbital Core）**：测地线球体（`geodesic`）、三轴陀螺环（`gyro`）、晶体晶格（`lattice`）每 60 秒自动丝滑交叉形态变换，支持冰青×琥珀 / 冷铂×霓紫 / 战术琥珀 / 松霜×香槟金四套克制色系；
+- **可装配节日主题（Pluggable Themes）**：支持在控制台或 CLI 一键装配/卸载 **`christmas` 圣诞主题**——核心无缝切换为 4 层全息线框 **3D 圣诞树**（带香槟金树干基座、星芒与微光彩灯）、全屏 60fps 物理交互**随机飘雪**、`NEKO-01` 专属几何线框**圣诞帽**与 `xmasSnow` 接雪彩蛋；
 - **右侧 · 建筑感时钟与双轨弹性声纹**：独立逐字渲染的等宽数字时钟（支持被小猫戳歪后系统自动扶正）、高可读终端读数区（9 秒打字机停留 + 进度条）与物理弹性声纹线；
 - **赛博桌宠 `NEKO-01`**：
   - **连续路由与牛顿抛物线物理**：零瞬移、零滑步，支持绕 3D 球环小王子式漫步、左墙攀爬跃球、右墙三角蹬墙跳、声纹蹦床跳与落地挤压缓冲；
@@ -86,7 +87,7 @@ npm start
 日常操作可直接在 `http://localhost:27182/admin` 点选，或通过 CLI / HTTP API 接入你的脚本与工作流。
 
 <details>
-<summary>展开查看完整 CLI 命令清单（12 个命令）</summary>
+<summary>展开查看完整 CLI 命令清单（15 个命令）</summary>
 
 | 命令 | 作用 |
 |---|---|
@@ -98,10 +99,11 @@ npm start
 | `ddo-orb away [文案]` | 切换至暂离态（`HOST // AWAY`） |
 | `ddo-orb sleep` | 切换至夜间低功耗防烧屏休眠态 |
 | `ddo-orb msg "<文案>" [--ttl 20]` | 推送临时短句（默认 20 秒后自动恢复基底态；`--ttl 0` 为常驻覆盖） |
-| `ddo-orb cue <动作名>` | 远程触发指定动作 / 第四面墙剧本（`glassKnock` / `tiltDigit` / `orbitDrift` / `orbClaim` / `strumTalk` / `quietCare` / `orbWalk` / `wallKick` / `trampoline` / `leftClimb` / `knead` / `groomYawn` / `stretch` / `floorNap` / `headpat`） |
+| `ddo-orb cue <动作名>` | 远程触发指定动作 / 第四面墙剧本（`glassKnock` / `tiltDigit` / `orbitDrift` / `orbClaim` / `strumTalk` / `quietCare` / `orbWalk` / `wallKick` / `trampoline` / `leftClimb` / `knead` / `groomYawn` / `stretch` / `floorNap` / `headpat` / `xmasSnow`） |
 | `ddo-orb pulse` | 触发轨道外环单次信号脉冲波 |
-| `ddo-orb palette <色系>` | 切换双色全息色系（`cyanAmber` / `iceViolet` / `tactical`） |
-| `ddo-orb shape <形态>` | 切换或锁定 3D 核心形态（`auto` / `geodesic` / `gyro` / `lattice`） |
+| `ddo-orb theme <主题>` | 一键装配或卸载节日主题（`default` / `christmas`：3D 线框圣诞树 + 飘雪 + 圣诞帽） |
+| `ddo-orb palette <色系>` | 切换双色全息色系（`cyanAmber` / `iceViolet` / `tactical` / `frostPine`） |
+| `ddo-orb shape <形态>` | 切换或锁定 3D 核心形态（`auto` / `geodesic` / `gyro` / `lattice` / `tree`） |
 | `ddo-orb reload` | 手动向所有在线手机推送一次 OTA 热更新 |
 | `ddo-orb reset` | 清除覆盖并重置回默认待机态 |
 

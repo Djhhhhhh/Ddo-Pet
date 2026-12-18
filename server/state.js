@@ -2,12 +2,14 @@
 
 const VALID_MODES = new Set(['standby', 'focus', 'audio', 'away', 'sleep']);
 const VALID_ACCENTS = new Set(['cyan', 'amber', 'emerald', 'coral', 'mono']);
-const VALID_SHAPES = new Set(['auto', 'geodesic', 'gyro', 'lattice']);
-const VALID_PALETTES = new Set(['cyanAmber', 'iceViolet', 'tactical']);
+const VALID_SHAPES = new Set(['auto', 'geodesic', 'gyro', 'lattice', 'tree']);
+const VALID_PALETTES = new Set(['cyanAmber', 'iceViolet', 'tactical', 'frostPine']);
+const VALID_THEMES = new Set(['default', 'christmas']);
 const VALID_CUES = new Set([
   'glassKnock', 'tiltDigit', 'orbitDrift', 'orbClaim', 'strumTalk',
   'quietCare', 'orbWalk', 'orbNap', 'leftClimb', 'wallKick',
-  'trampoline', 'floorNap', 'headpat', 'stretch', 'knead', 'groomYawn'
+  'trampoline', 'floorNap', 'headpat', 'stretch', 'knead', 'groomYawn',
+  'xmasSnow'
 ]);
 
 const MODE_DEFAULTS = {
@@ -26,6 +28,7 @@ class OrbStateStore {
       text: MODE_DEFAULTS.focus.text,
       accent: MODE_DEFAULTS.focus.accent,
       palette: 'cyanAmber',
+      theme: 'default',
       intensity: MODE_DEFAULTS.focus.intensity,
       coreShape: 'auto',
       dwellSeconds: 9,
@@ -152,6 +155,17 @@ class OrbStateStore {
       }
     }
 
+    if (VALID_THEMES.has(patch.theme)) {
+      const prevTheme = this.base.theme;
+      this.base.theme = patch.theme;
+      if (patch.theme === 'christmas' && prevTheme !== 'christmas') {
+        if (!VALID_PALETTES.has(patch.palette)) this.base.palette = 'frostPine';
+        if (!VALID_SHAPES.has(patch.coreShape)) this.base.coreShape = 'tree';
+      } else if (patch.theme === 'default' && prevTheme !== 'default') {
+        if (!VALID_PALETTES.has(patch.palette) && this.base.palette === 'frostPine') this.base.palette = 'cyanAmber';
+        if (!VALID_SHAPES.has(patch.coreShape) && this.base.coreShape === 'tree') this.base.coreShape = 'auto';
+      }
+    }
     if (VALID_SHAPES.has(patch.coreShape)) this.base.coreShape = patch.coreShape;
     if (VALID_PALETTES.has(patch.palette)) this.base.palette = patch.palette;
     if (patch.dwellSeconds !== undefined && Number.isFinite(Number(patch.dwellSeconds))) {
@@ -181,4 +195,4 @@ function clamp(n, min, max) {
   return Math.max(min, Math.min(max, n));
 }
 
-module.exports = { OrbStateStore, VALID_MODES, VALID_ACCENTS, VALID_SHAPES, VALID_PALETTES, VALID_CUES };
+module.exports = { OrbStateStore, VALID_MODES, VALID_ACCENTS, VALID_SHAPES, VALID_PALETTES, VALID_THEMES, VALID_CUES };

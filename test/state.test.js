@@ -46,12 +46,24 @@ function runTests() {
     const badAct = store.triggerAction({ cue: 'nonexistent', pulse: false });
     assert.strictEqual(badAct.cue, null);
 
-    // 7. Reset restores standby
+    // 7. Theme mount & unmount cleanly toggles tree + frostPine
+    store.applyPatch({ theme: 'christmas' });
+    const xmasSnap = store.getSnapshot();
+    assert.strictEqual(xmasSnap.base.theme, 'christmas');
+    assert.strictEqual(xmasSnap.base.coreShape, 'tree');
+    assert.strictEqual(xmasSnap.base.palette, 'frostPine');
+    store.applyPatch({ theme: 'default' });
+    const defSnap = store.getSnapshot();
+    assert.strictEqual(defSnap.base.theme, 'default');
+    assert.strictEqual(defSnap.base.coreShape, 'auto');
+    assert.strictEqual(defSnap.base.palette, 'cyanAmber');
+
+    // 8. Reset restores standby
     store.reset();
     assert.strictEqual(store.getSnapshot().base.mode, 'standby');
 
     unsub();
-    console.log('✓ All ddo-orb state tests passed (7/7)');
+    console.log('✓ All ddo-orb state tests passed (8/8)');
   }, 320);
 }
 

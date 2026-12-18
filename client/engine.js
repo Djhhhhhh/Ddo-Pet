@@ -139,9 +139,93 @@
     return { verts: verts, edges: edges, proj: proj };
   }
 
+  function createChristmasTree() {
+    var verts = [];
+    var edges = [];
+    var ornaments = [];
+    var apexIdx = 0;
+    verts.push([0, -0.92, 0]); // 0: tree tip
+    var starIdx = 1;
+    verts.push([0, -1.07, 0]); // 1: floating star anchor
+
+    // 4 architectural conical pine tiers (collar -> wider skirt + CAD diagonal trusses)
+    var tiers = [
+      { segs: 8,  topY: -0.92, topR: 0.0,  botY: -0.46, botR: 0.34, isApex: true },
+      { segs: 8,  topY: -0.54, topR: 0.16, botY: -0.06, botR: 0.56, isApex: false },
+      { segs: 10, topY: -0.16, topR: 0.27, botY:  0.32, botR: 0.78, isApex: false },
+      { segs: 12, topY:  0.22, topR: 0.40, botY:  0.68, botR: 0.96, isApex: false }
+    ];
+
+    for (var ti = 0; ti < tiers.length; ti++) {
+      var tr = tiers[ti];
+      var topStart = -1;
+      if (!tr.isApex) {
+        topStart = verts.length;
+        for (var i = 0; i < tr.segs; i++) {
+          var aTop = (i / tr.segs) * Math.PI * 2 + ti * 0.22;
+          verts.push([Math.cos(aTop) * tr.topR, tr.topY, Math.sin(aTop) * tr.topR]);
+        }
+        for (var j = 0; j < tr.segs; j++) {
+          edges.push([topStart + j, topStart + ((j + 1) % tr.segs)]);
+        }
+      }
+      var botStart = verts.length;
+      for (var k = 0; k < tr.segs; k++) {
+        var aBot = (k / tr.segs) * Math.PI * 2 + ti * 0.22;
+        verts.push([Math.cos(aBot) * tr.botR, tr.botY, Math.sin(aBot) * tr.botR]);
+      }
+      for (var m = 0; m < tr.segs; m++) {
+        var nextM = (m + 1) % tr.segs;
+        edges.push([botStart + m, botStart + nextM]);
+        if (tr.isApex) {
+          edges.push([apexIdx, botStart + m]);
+        } else {
+          edges.push([topStart + m, botStart + m]);
+          if (m % 2 === 0) edges.push([topStart + m, botStart + nextM]);
+        }
+        // Place restrained micro jewel ornaments around skirt rims
+        if ((m + ti) % 2 === 0 && ornaments.length < 16) {
+          ornaments.push({ idx: botStart + m, kind: ornaments.length % 3, phase: ornaments.length * 1.15 });
+        }
+      }
+    }
+
+    // Minimalist hexagonal trunk & glowing architectural pedestal base
+    var trunkEdges = [];
+    var trunkTop = verts.length;
+    for (var tk = 0; tk < 6; tk++) {
+      var ta = (tk / 6) * Math.PI * 2;
+      verts.push([Math.cos(ta) * 0.15, 0.68, Math.sin(ta) * 0.15]);
+    }
+    var trunkBot = verts.length;
+    for (var tb = 0; tb < 6; tb++) {
+      var tba = (tb / 6) * Math.PI * 2;
+      verts.push([Math.cos(tba) * 0.19, 0.90, Math.sin(tba) * 0.19]);
+    }
+    var baseRing = verts.length;
+    for (var br = 0; br < 12; br++) {
+      var bra = (br / 12) * Math.PI * 2;
+      verts.push([Math.cos(bra) * 0.36, 0.90, Math.sin(bra) * 0.36]);
+    }
+    for (var te = 0; te < 6; te++) {
+      var tn = (te + 1) % 6;
+      trunkEdges.push([trunkTop + te, trunkTop + tn]);
+      trunkEdges.push([trunkTop + te, trunkBot + te]);
+      trunkEdges.push([trunkBot + te, trunkBot + tn]);
+    }
+    for (var bre = 0; bre < 12; bre++) {
+      trunkEdges.push([baseRing + bre, baseRing + ((bre + 1) % 12)]);
+    }
+
+    var proj = [];
+    for (var p = 0; p < verts.length; p++) proj.push({ x: 0, y: 0, z: 0, zr: 0 });
+    return { verts: verts, edges: edges, trunkEdges: trunkEdges, proj: proj, starIdx: starIdx, ornaments: ornaments };
+  }
+
   var geodesicOuter = createIcosahedron(true);
   var innerCore = createIcosahedron(false);
   var latticeMesh = createLattice();
+  var treeMesh = createChristmasTree();
   var gyroRings = [
     createRing(36, 0.3, 0.0),
     createRing(36, 1.35, 0.7),
@@ -152,7 +236,8 @@
   var PALETTES = {
     cyanAmber: { primary: [82, 212, 202], secondary: [232, 166, 72], wire: [204, 226, 238] },
     iceViolet: { primary: [110, 198, 255], secondary: [182, 132, 255], wire: [212, 226, 244] },
-    tactical:  { primary: [232, 164, 68], secondary: [238, 118, 92],  wire: [224, 216, 202] }
+    tactical:  { primary: [232, 164, 68], secondary: [238, 118, 92],  wire: [224, 216, 202] },
+    frostPine: { primary: [94, 214, 168], secondary: [242, 201, 125], wire: [212, 236, 234] }
   };
   var ACCENT_MAP = {
     cyan: [79, 209, 197],
@@ -161,6 +246,9 @@
     coral: [224, 122, 104],
     mono: [214, 224, 236]
   };
+  var XMAS_RUBY = [234, 94, 110];
+  var XMAS_GOLD = [242, 201, 125];
+  var XMAS_FROST = [226, 244, 255];
 
   // --- Host-Synced State ---
   var hostState = {
@@ -170,11 +258,31 @@
     text: 'SYSTEM: NOMINAL',
     accent: 'cyan',
     palette: 'cyanAmber',
+    theme: 'default',
     intensity: 0.35,
     coreShape: 'auto',
     dwellSeconds: 9,
     hostOverlay: null
   };
+
+  var xmasAlpha = 0; // Smooth 0..1 fade for pluggable Christmas decorations
+  var snowGust = 0;
+  var SNOW_COUNT = 34;
+  var snowflakes = [];
+  for (var sfi = 0; sfi < SNOW_COUNT; sfi++) {
+    snowflakes.push({
+      x: PAD + 8 + Math.random() * (W - PAD * 2 - 16),
+      y: PAD + Math.random() * (FLOOR_Y - PAD),
+      vy: 0.22 + Math.random() * 0.42,
+      vx: (Math.random() - 0.5) * 0.14,
+      r: sfi % 3 === 0 ? (2.6 + Math.random() * 1.4) : (0.9 + Math.random() * 1.1),
+      rot: Math.random() * Math.PI,
+      vrot: (Math.random() - 0.5) * 0.014,
+      phase: Math.random() * Math.PI * 2,
+      kind: sfi % 3 === 0 ? 1 : 0, // 1 = 6-spoke crystal, 0 = crisp snow dot
+      alpha: 0.35 + Math.random() * 0.55
+    });
+  }
 
   var cPri = [82, 212, 202];
   var cSec = [232, 166, 72];
@@ -194,7 +302,8 @@
 
   // Core Shape Autonomous Morphing (60 seconds real-device cycle!)
   var SHAPES = ['geodesic', 'gyro', 'lattice'];
-  var shapeAlphas = { geodesic: 1, gyro: 0, lattice: 0 };
+  var ALL_SHAPES = ['geodesic', 'gyro', 'lattice', 'tree'];
+  var shapeAlphas = { geodesic: 1, gyro: 0, lattice: 0, tree: 0 };
   var shapeSwitchMs = Date.now();
   var autoShapeIdx = 0;
 
@@ -431,7 +540,11 @@
       appendRouteToFloor(q, 260);
       q.push({ type: 'walk', toX: 260 });
       q.push({ type: 'face', dir: -1 });
-      var lines = [
+      var lines = hostState.theme === 'christmas' ? [
+        ['XMAS // TREE_CHECK',        '> 检测到猫爪正在拨弄 3D 圣诞树彩灯'],
+        ['XMAS // ORNAMENT_SWAY',     '> 别光盯着圣诞树看，也摸摸戴帽子的我'],
+        ['SYS // FESTIVE_STABILIZED', '> 算了，圣诞节允许你随便玩。']
+      ] : [
         ['WARN // ORBIT_DRIFT -3.1°', '> 检测到未知爪印触碰轨道核心'],
         ['WARN // ORBIT_DRIFT -6.8°', '> 请把你的爪子从核心上拿开...'],
         ['SYS // GYRO_STABILIZING',   '> 算了，你开心就好。']
@@ -555,6 +668,22 @@
       if (cat.pose === 'nap') q.push({ type: 'sit', dur: 22 });
       q.push({ type: 'groom', dur: 135 });
       q.push({ type: 'yawn', dur: 95 });
+    } else if (cue === 'xmasSnow') {
+      snowGust = 1.0;
+      pulseRing = 0.88;
+      coreFlash = 0.55;
+      appendRouteToFloor(q, 336);
+      q.push({ type: 'walk', toX: 336 });
+      q.push({ type: 'face', dir: -1 });
+      q.push({ type: 'gentleBat', dur: 52, angle: -1.15, onTap: function () {
+        snowGust = 0.9;
+        spawnTapSpark(cat.x - 16, cat.y - 34);
+        setPetTerminal('XMAS // SNOWFALL_DETECTED', '> [伸爪接雪] 检测到桌面飘雪 · 圣诞快乐 ❄', 'cyan', false);
+      }});
+      q.push({ type: 'faceViewer', on: true });
+      q.push({ type: 'headTilt', dur: 125 });
+      q.push({ type: 'knead', dur: 110 });
+      q.push({ type: 'faceViewer', on: false });
     }
   }
 
@@ -579,6 +708,9 @@
       'orbWalk', 'orbClaim',
       'leftClimb', 'wallKick', 'trampoline', 'floorNap'
     ];
+    if (hostState.theme === 'christmas') {
+      pool.push('xmasSnow', 'xmasSnow');
+    }
     var filtered = pool.filter(function (c) { return cat.lastCues.indexOf(c) === -1; });
     return filtered[Math.floor(Math.random() * filtered.length)];
   }
@@ -790,6 +922,41 @@
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
   }
 
+  function drawSantaHat(x, y, scaleX, aMul) {
+    if (xmasAlpha < 0.05) return;
+    var ha = xmasAlpha * aMul;
+    var bob = cat.tailTip * 0.22;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scaleX, 1);
+    // Crisp ruby-coral geometric cap
+    ctx.fillStyle = '#05080E';
+    ctx.strokeStyle = rgba(XMAS_RUBY, 0.95 * ha);
+    ctx.lineWidth = 1.25;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-6.2, 0);
+    ctx.quadraticCurveTo(-1.5, -10.5, -10.5 + bob * 0.4, -7.8 + bob * 0.2);
+    ctx.quadraticCurveTo(1.5, -12.5, 6.2, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Frost-white geometric trim brim
+    ctx.strokeStyle = rgba(XMAS_FROST, 0.95 * ha);
+    ctx.lineWidth = 2.0;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-6.6, 0.2);
+    ctx.lineTo(6.6, 0.2);
+    ctx.stroke();
+    // Glowing pom-pom dot
+    ctx.fillStyle = rgba(XMAS_GOLD, 0.96 * ha);
+    ctx.beginPath();
+    ctx.arc(-10.8 + bob * 0.4, -7.5 + bob * 0.2, 2.0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawFrontCatHead(hx, hy, tilt) {
     ctx.save(); ctx.translate(hx, hy); ctx.rotate(tilt);
     var earTw = cat.earTwitch * 2.2;
@@ -809,6 +976,7 @@
       ctx.beginPath(); ctx.moveTo(-7.2, -2.2); ctx.lineTo(-2.5, -0.5); ctx.lineTo(-5.8, 1.2); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(7.2, -2.2); ctx.lineTo(2.5, -0.5); ctx.lineTo(5.8, 1.2); ctx.closePath(); ctx.fill();
     }
+    drawSantaHat(0, -7.2, 1, liveDim);
     ctx.restore();
   }
 
@@ -840,6 +1008,7 @@
         ctx.fillStyle = rgba(cSec, 0.98 * liveDim);
         ctx.beginPath(); ctx.moveTo(2.2, -2.5); ctx.lineTo(7.8, -1.2); ctx.lineTo(4.2, 0.8); ctx.closePath(); ctx.fill();
       }
+      drawSantaHat(0, -7.0, 0.92, liveDim);
     }
     ctx.restore();
   }
@@ -891,6 +1060,7 @@
       ctx.beginPath(); ctx.moveTo(4, -3); ctx.lineTo(6, -13); ctx.lineTo(11, -10); ctx.lineTo(15, -14); ctx.lineTo(18, -6); ctx.lineTo(15, 0); ctx.lineTo(5, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = rgba(cSec, 0.72 * liveDim); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(10, -5); ctx.lineTo(15, -5); ctx.stroke();
       ctx.strokeStyle = cyanStroke; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-16, -2); ctx.quadraticCurveTo(-6, 3, 6, -1); ctx.stroke();
+      if (!isGhost) drawSantaHat(10, -11.5, 0.78, liveDim);
       ctx.restore(); return;
     }
 
@@ -1040,6 +1210,144 @@
     }
   }
 
+  function drawChristmasTreeMesh(r, rx, ry, cx, cy, baseA) {
+    if (baseA < 0.02) return;
+    // Dedicated balanced projection using radial pre-tilt depth (zr) so top crown & bottom tier never dim out!
+    var cy1 = Math.cos(ry), sy1 = Math.sin(ry);
+    var cx1 = Math.cos(rx), sx1 = Math.sin(rx);
+    var verts = treeMesh.verts, proj = treeMesh.proj;
+    var treeCy = cy + 3;
+    for (var i = 0; i < verts.length; i++) {
+      var v = verts[i];
+      var x = v[0] * cy1 - v[2] * sy1;
+      var z = v[0] * sy1 + v[2] * cy1;
+      var y2 = v[1] * cx1 - z * sx1;
+      var z2 = v[1] * sx1 + z * cx1;
+      var p = 260 / (260 - z2 * r);
+      proj[i].x = cx + x * r * p;
+      proj[i].y = treeCy + y2 * r * p;
+      proj[i].z = z2;
+      proj[i].zr = z;
+    }
+
+    var treeCol = coreFlash > 0.3 ? cSec : cPri;
+    var edges = treeMesh.edges;
+    // Back canopy ribs (visible depth separation, crisp even at night dim)
+    ctx.lineWidth = 0.9;
+    ctx.strokeStyle = rgba(treeCol, 0.42 * baseA * liveDim);
+    ctx.beginPath();
+    for (var ei = 0; ei < edges.length; ei++) {
+      var a = proj[edges[ei][0]], b = proj[edges[ei][1]];
+      if (a.zr + b.zr < -0.02) { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
+    }
+    ctx.stroke();
+
+    // Front canopy ribs + top crown (bright, sharp architectural frost-pine)
+    ctx.lineWidth = 1.15;
+    ctx.strokeStyle = rgba(treeCol, 0.92 * baseA * liveDim);
+    ctx.beginPath();
+    for (var ej = 0; ej < edges.length; ej++) {
+      var a2 = proj[edges[ej][0]], b2 = proj[edges[ej][1]];
+      if (a2.zr + b2.zr >= -0.02) { ctx.moveTo(a2.x, a2.y); ctx.lineTo(b2.x, b2.y); }
+    }
+    ctx.stroke();
+
+    // Trunk & glowing pedestal base in crisp Champagne Gold
+    var tEdges = treeMesh.trunkEdges;
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = rgba(XMAS_GOLD, 0.82 * baseA * liveDim);
+    ctx.beginPath();
+    for (var ti = 0; ti < tEdges.length; ti++) {
+      var ta = proj[tEdges[ti][0]], tb = proj[tEdges[ti][1]];
+      ctx.moveTo(ta.x, ta.y); ctx.lineTo(tb.x, tb.y);
+    }
+    ctx.stroke();
+
+    // Twinkling micro ornament jewels on front-facing canopy rims
+    var orns = treeMesh.ornaments;
+    for (var oi = 0; oi < orns.length; oi++) {
+      var o = orns[oi];
+      var pt = proj[o.idx];
+      if (pt.zr > -0.18) {
+        var twk = 0.45 + 0.55 * Math.sin(t * 0.055 + o.phase);
+        var col = o.kind === 0 ? XMAS_GOLD : (o.kind === 1 ? XMAS_RUBY : XMAS_FROST);
+        drawGlowDot(pt.x, pt.y, 1.8 + twk * 0.5, col, baseA * (0.68 + twk * 0.32) * liveDim);
+      }
+    }
+
+    // Crowning 8-point holographic champagne-gold star
+    var st = proj[treeMesh.starIdx];
+    var pulseS = 1 + Math.sin(t * 0.05) * 0.14;
+    var sLong = 8.4 * pulseS, sShort = 4.2 * pulseS;
+    ctx.save();
+    ctx.translate(st.x, st.y);
+    ctx.strokeStyle = rgba(XMAS_GOLD, 0.96 * baseA * liveDim);
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(-sLong, 0); ctx.lineTo(sLong, 0);
+    ctx.moveTo(0, -sLong); ctx.lineTo(0, sLong);
+    ctx.moveTo(-sShort, -sShort); ctx.lineTo(sShort, sShort);
+    ctx.moveTo(-sShort, sShort); ctx.lineTo(sShort, -sShort);
+    ctx.stroke();
+    drawGlowDot(0, 0, 2.4, XMAS_GOLD, 0.98 * baseA * liveDim);
+    ctx.restore();
+  }
+
+  function stepAndDrawSnow(dt) {
+    if (xmasAlpha < 0.02) return;
+    snowGust *= Math.pow(0.975, dt);
+    var gustVx = snowGust * 1.45;
+    var catSpeed = Math.abs(cat.vx) + Math.abs(cat.vy);
+
+    ctx.lineWidth = 0.85;
+    for (var i = 0; i < snowflakes.length; i++) {
+      var f = snowflakes[i];
+      var sway = Math.sin(t * 0.018 + f.phase) * 0.22;
+      f.x += (f.vx + sway + gustVx) * dt;
+      f.y += (f.vy + snowGust * 0.28) * dt;
+      f.rot += (f.vrot + snowGust * 0.03) * dt;
+
+      // Subtle wake swirl when NEKO-01 jumps or runs past snowflakes
+      if (catSpeed > 1.2) {
+        var ddx = f.x - cat.x, ddy = f.y - (cat.y - 14);
+        var d2 = ddx * ddx + ddy * ddy;
+        if (d2 < 784 && d2 > 4) {
+          var inv = 1 / Math.sqrt(d2);
+          f.x += ddx * inv * 0.65 * dt;
+          f.y += ddy * inv * 0.45 * dt;
+        }
+      }
+
+      if (f.y >= FLOOR_Y - 2) {
+        f.y = PAD + 3;
+        f.x = PAD + 8 + Math.random() * (W - PAD * 2 - 16);
+      } else if (f.x < PAD + 4) {
+        f.x = W - PAD - 6;
+      } else if (f.x > W - PAD - 4) {
+        f.x = PAD + 6;
+      }
+
+      var fa = f.alpha * xmasAlpha * liveDim;
+      if (f.kind === 1) {
+        var cr = f.r;
+        ctx.strokeStyle = rgba(XMAS_FROST, fa * 0.82);
+        ctx.beginPath();
+        for (var k = 0; k < 3; k++) {
+          var ang = f.rot + k * 1.0471975;
+          var cx2 = Math.cos(ang) * cr, sy2 = Math.sin(ang) * cr;
+          ctx.moveTo(f.x - cx2, f.y - sy2);
+          ctx.lineTo(f.x + cx2, f.y + sy2);
+        }
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = rgba(XMAS_FROST, fa * 0.72);
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
   // Precompute static polar dial tick coordinates & waveform LUT (zero trig per frame!)
   var POLAR_TICKS = [];
   for (var pti = 0; pti < 36; pti++) {
@@ -1149,6 +1457,7 @@
     }
     liveDim = lerp(liveDim, getCircadianDim(), Math.min(1, 0.03 * dt));
     liveInt = lerp(liveInt, hostState.intensity, Math.min(1, 0.05 * dt));
+    xmasAlpha = lerp(xmasAlpha, hostState.theme === 'christmas' ? 1 : 0, Math.min(1, 0.035 * dt));
     shiftX = lerp(shiftX, targetShiftX, Math.min(1, 0.05 * dt));
     shiftY = lerp(shiftY, targetShiftY, Math.min(1, 0.05 * dt));
 
@@ -1157,9 +1466,11 @@
       shapeSwitchMs = nowMs;
       autoShapeIdx = (autoShapeIdx + 1) % SHAPES.length;
     }
-    var activeShape = hostState.coreShape === 'auto' ? SHAPES[autoShapeIdx] : hostState.coreShape;
-    for (var si = 0; si < SHAPES.length; si++) {
-      var sn = SHAPES[si];
+    var activeShape = hostState.coreShape === 'auto'
+      ? (hostState.theme === 'christmas' ? 'tree' : SHAPES[autoShapeIdx])
+      : hostState.coreShape;
+    for (var si = 0; si < ALL_SHAPES.length; si++) {
+      var sn = ALL_SHAPES[si];
       shapeAlphas[sn] = lerp(shapeAlphas[sn], sn === activeShape ? 1 : 0, Math.min(1, 0.04 * dt));
     }
 
@@ -1237,7 +1548,7 @@
     ctx.fillStyle = rgba(cWire, 0.28 * liveDim);
     ctx.font = '500 8.5px ui-monospace, monospace';
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('DDO-ORB // 18:9', PAD + 8, PAD + 7);
+    ctx.fillText(xmasAlpha > 0.5 ? 'DDO-ORB // XMAS ❄' : 'DDO-ORB // 18:9', PAD + 8, PAD + 7);
     ctx.textAlign = 'right';
     ctx.fillText(hostState.connected ? 'LAN ●' : 'LOCAL ○', W - PAD - 8, PAD + 7);
 
@@ -1282,6 +1593,10 @@
     if (shapeAlphas.lattice > 0.02) {
       drawMeshFast(latticeMesh, r * 0.96, rotX * 0.9, rotY * 0.9, cx, cy, shapeAlphas.lattice, true, cWire);
       drawMeshFast(innerCore, r * 0.42, -rotX, rotY * 1.5, cx, cy, shapeAlphas.lattice * 0.95, false, cPri);
+    }
+    if (shapeAlphas.tree > 0.02) {
+      var treeRx = 0.18 + Math.sin(t * 0.003) * 0.05 + coreOffY * 0.012;
+      drawChristmasTreeMesh(r * 1.02, treeRx, rotY * 1.15, cx, cy, shapeAlphas.tree);
     }
 
     if (pulseRing > 0.02) {
@@ -1393,6 +1708,9 @@
     };
     drawWave(cPri, 0, 1.0, 1.2);
     if (!isSleepMode) drawWave(cSec, 1.4, 0.6, 0.8);
+
+    // Atmospheric drifting snowflakes (pluggable Christmas theme)
+    stepAndDrawSnow(dt);
 
     // Jump Afterimages
     for (var gi2 = ghostTrail.length - 1; gi2 >= 0; gi2--) {
@@ -1559,6 +1877,7 @@
       hostState.text = snap.base.text || 'STATUS: DEEP WORK';
       hostState.accent = snap.base.accent || 'amber';
       hostState.palette = snap.base.palette || 'cyanAmber';
+      hostState.theme = snap.base.theme || 'default';
       hostState.intensity = Number(snap.base.intensity || 0.45);
       hostState.coreShape = snap.base.coreShape || 'auto';
       hostState.dwellSeconds = Number(snap.base.dwellSeconds || 9);
@@ -1601,6 +1920,7 @@
     if (payload.pulse) {
       pulseRing = 1.0;
       coreFlash = 0.65;
+      if (hostState.theme === 'christmas') snowGust = Math.max(snowGust, 0.55);
     }
     if (payload.cue) {
       requestCue(payload.cue);

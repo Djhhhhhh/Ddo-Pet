@@ -75,9 +75,10 @@ ddo-orb — Mate 10 Pro Orbital Core 桌宠单向控制 CLI (默认端口 ${PORT
                                          strumTalk | quietCare | orbWalk | orbNap |
                                          leftClimb | wallKick | trampoline | floorNap | headpat
   ddo-orb pulse                          触发外环单次信号脉冲波
-  ddo-orb palette <cyanAmber|iceViolet|tactical>   切换双色全息色系
-  ddo-orb shape <auto|geodesic|gyro|lattice>       切换或锁定 3D 核心形态
-  ddo-orb reset                          重置回默认待机态
+  ddo-orb palette <cyanAmber|iceViolet|tactical|frostPine>   切换双色全息色系
+  ddo-orb shape <auto|geodesic|gyro|lattice|tree>            切换或锁定 3D 核心形态
+  ddo-orb theme <default|christmas>                          装配或卸载节日主题（如圣诞树 + 飘雪）
+  ddo-orb reset                                              重置回默认待机态
 `);
 }
 
@@ -135,6 +136,8 @@ async function main() {
       res = await request('POST', '/api/state', { palette: pos[0] || 'cyanAmber' });
     } else if (cmd === 'shape') {
       res = await request('POST', '/api/state', { coreShape: pos[0] || 'auto' });
+    } else if (cmd === 'theme') {
+      res = await request('POST', '/api/state', { theme: pos[0] || 'default', pulse: true });
     } else if (cmd === 'reset') {
       res = await request('POST', '/api/reset', {});
     } else {
@@ -148,7 +151,7 @@ async function main() {
       const snap = d.snapshot;
       console.log(`✓ [${cmd}] 已送达 (在线设备: ${d.clients ?? 0})`);
       if (snap && snap.base) {
-        console.log(`  mode=${snap.base.mode} | shape=${snap.base.coreShape} | palette=${snap.base.palette}`);
+        console.log(`  mode=${snap.base.mode} | theme=${snap.base.theme || 'default'} | shape=${snap.base.coreShape} | palette=${snap.base.palette}`);
         console.log(`  text="${snap.overlay ? snap.overlay.text : snap.base.text}"`);
       }
     } else {

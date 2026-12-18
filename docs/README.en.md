@@ -24,6 +24,7 @@
 - **One-Time 45KB Native APK + Live OTA**: Native Android `Activity + WebView` with a dedicated Java SSE thread, only `INTERNET` and `ACCESS_NETWORK_STATE` permissions, and atomic file-based OTA sync whenever `client/` files change on Mac.
 - **Base Mode + TTL Overlay**: Pushing a timed message displays a typewriter countdown without overwriting your base mode (`FOCUS` / `AUDIO` / `STANDBY` / `AWAY` / `SLEEP`), automatically restoring once expired (clock-skew-safe).
 - **NEKO-01 Physics Pet & 4th-Wall Cues**: Newtonian ballistic jumps, continuous zero-teleport routing, orbital-ring walking, wall kicks, trampoline bounces, OLED `±2px` burn-in shift, local touch headpats, and offline autonomous mode.
+- **Pluggable Seasonal Themes**: Mount or unmount the `christmas` theme in one click from the console or CLI — morphing the core into a 3D holographic wireframe Christmas tree (with champagne-gold trunk/pedestal, 8-point star, and twinkling jewel nodes), adding interactive 60fps drifting snowflakes, a geometric wireframe Santa hat on `NEKO-01`, and the `xmasSnow` cue.
 
 ## Quick Start
 
@@ -51,6 +52,7 @@ npm test
 ./bin/ddo-orb.js focus "STATUS: DEEP WORK"
 ./bin/ddo-orb.js msg "Time for a short break" --ttl 30 --accent cyan
 ./bin/ddo-orb.js cue glassKnock
+./bin/ddo-orb.js theme christmas
 ./bin/ddo-orb.js reload
 ```
 
