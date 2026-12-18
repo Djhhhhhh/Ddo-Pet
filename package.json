@@ -1,7 +1,7 @@
 {
   "name": "ddo-pet",
   "version": "1.1.0",
-  "description": "开源轻量桌搭展示工具：用旧手机做极简桌搭屏，提供局域网单向消息推送，原生支持 Web 与 Vibe Coding 自由定制样式与能力",
+  "description": "开源轻量桌搭展示工具：开箱即用的旧手机桌搭屏与局域网单向推送，支持二次 Vibe Coding 自由定制样式与能力",
   "license": "MIT",
   "private": false,
   "author": "Djhhhhhh",

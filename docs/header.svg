@@ -62,7 +62,7 @@
 
     <!-- Tagline -->
     <text x="82" y="136" font-family="'Space Grotesk', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="21" font-weight="500" fill="#9FB3D1">用旧手机做一块<tspan fill="#4FD1C5">极简桌搭屏</tspan></text>
-    <text x="82" y="160" font-family="'Space Grotesk', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" fill="#6B7F9E">开源轻量桌搭工具：原生支持 Web 与 Vibe Coding，自由定制你喜欢的界面样式与展示能力。</text>
+    <text x="82" y="160" font-family="'Space Grotesk', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" fill="#6B7F9E">开箱即用的轻量桌搭工具，也支持二次 Vibe Coding，自由定制你喜欢的样式与展示能力。</text>
 
     <!-- Hard guarantee stats -->
     <g font-family="'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace">
