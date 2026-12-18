@@ -13,7 +13,7 @@
 
 <p align="center"><a href="../README.md">简体中文</a> · English</p>
 
-> **Ddo-Pet** is a lightweight, vibe-coded **desk-setup display tool**. Put an old 18:9 OLED phone (like a Huawei Mate 10 Pro) under your monitor as a calm landscape clock + ambient display, with a simple **one-way LAN push channel from your computer** (port `27182`) to send short messages, switch themes, or trigger pet animations.
+> **Ddo-Pet** is a lightweight desk-setup display tool: turn an old phone into a minimal landscape display with one-way message push from your computer — simple enough to customize however you like with Vibe Coding.
 
 ---
 
