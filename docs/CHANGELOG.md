@@ -1,7 +1,8 @@
 # Changelog
 
 ## v1.1.0 (2026-12-18)
-- **可装配节日主题系统（`theme: default | christmas`）**：控制台与 CLI（`ddo-orb theme christmas`）一键装配/卸载圣诞装饰，支持热更新秒级生效。
+- **项目正式定名 `Ddo-Pet`**（包名 `ddo-pet` / Android 包名 `cn.ddoai.pet`），与 Ddo 产品族（`Ddo-Code-Flow`、`Ddo-Pulse`）保持统一命名体系。
+- **可装配节日主题系统（`theme: default | christmas`）**：控制台与 CLI（`ddo-pet theme christmas`）一键装配/卸载圣诞装饰，支持热更新秒级生效。
 - **3D 全息线框圣诞树（`shape: tree`）**：4 层建筑感锥形松枝骨架、径向深度独立渲染（树顶锥尖与底部基座夜间同样清晰）、香槟金六角树干与发光底座、树顶 8 芒星与微光呼吸彩灯。
 - **动态飘雪物理 + 圣诞帽 + 彩蛋**：双层景深雪点/6 芒旋转雪晶随风飘落并与小猫跳跃尾流/脉冲互动；`NEKO-01` 全姿态佩戴极简几何线框圣诞帽；新增 `frostPine` 松霜×香槟金色系与 `xmasSnow` 伸爪接雪彩蛋。
 

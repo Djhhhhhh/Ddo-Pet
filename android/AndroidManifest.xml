@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="cn.ddoai.orb"
-    android:versionCode="5"
-    android:versionName="1.0.4">
+    package="cn.ddoai.pet"
+    android:versionCode="6"
+    android:versionName="1.1.0">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -10,9 +10,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
-        android:label="ddo-orb"
+        android:label="Ddo-Pet"
         android:icon="@mipmap/ic_launcher"
-        android:theme="@style/Theme.DdoOrb"
+        android:theme="@style/Theme.DdoPet"
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="true"
         android:networkSecurityConfig="@xml/network_security_config"

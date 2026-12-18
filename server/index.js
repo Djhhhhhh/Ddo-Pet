@@ -4,14 +4,14 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { OrbStateStore } = require('./state');
+const { PetStateStore } = require('./state');
 const { getPrimaryLanIp, getLanAddresses } = require('./network');
 
-const PORT = Number(process.env.DDO_ORB_PORT || 27182);
-const HOST = process.env.DDO_ORB_HOST || '0.0.0.0';
+const PORT = Number(process.env.DDO_PET_PORT || process.env.DDO_ORB_PORT || 27182);
+const HOST = process.env.DDO_PET_HOST || process.env.DDO_ORB_HOST || '0.0.0.0';
 const ROOT_DIR = path.resolve(__dirname, '..');
 const CLIENT_DIR = path.join(ROOT_DIR, 'client');
-const DIST_APK = path.join(ROOT_DIR, 'dist', 'ddo-orb.apk');
+const DIST_APK = path.join(ROOT_DIR, 'dist', 'ddo-pet.apk');
 
 function computeClientHash() {
   const hash = crypto.createHash('sha1');
@@ -92,7 +92,7 @@ function serveStatic(res, filePath, extraHeaders = {}) {
 }
 
 function createServer(port = PORT, host = HOST) {
-  const store = new OrbStateStore();
+  const store = new PetStateStore();
   const sseClients = new Set();
   let currentClientHash = computeClientHash();
   let watchDebounce = null;
@@ -114,7 +114,7 @@ function createServer(port = PORT, host = HOST) {
     const changed = nextHash !== currentClientHash;
     currentClientHash = nextHash;
     if (force || changed) {
-      console.log(`[ddo-orb] ↻ pushing OTA client update (hash=${nextHash}, force=${force}) | clients=${sseClients.size}`);
+      console.log(`[ddo-pet] ↻ pushing OTA client update (hash=${nextHash}, force=${force}) | clients=${sseClients.size}`);
       broadcastSse('client_update', { type: 'client_update', clientHash: nextHash, force: Boolean(force) });
     }
     return { clientHash: nextHash, changed };
@@ -169,11 +169,11 @@ function createServer(port = PORT, host = HOST) {
       currentClientHash = computeClientHash();
       res.write(`event: init\ndata: ${JSON.stringify({ type: 'init', clientHash: currentClientHash, snapshot: store.getSnapshot() })}\n\n`);
       sseClients.add(res);
-      console.log(`[ddo-orb] + client connected (${req.socket.remoteAddress}) | total=${sseClients.size}`);
+      console.log(`[ddo-pet] + client connected (${req.socket.remoteAddress}) | total=${sseClients.size}`);
 
       req.on('close', () => {
         sseClients.delete(res);
-        console.log(`[ddo-orb] - client disconnected (${req.socket.remoteAddress}) | total=${sseClients.size}`);
+        console.log(`[ddo-pet] - client disconnected (${req.socket.remoteAddress}) | total=${sseClients.size}`);
       });
       return;
     }
@@ -182,7 +182,7 @@ function createServer(port = PORT, host = HOST) {
     if (req.method === 'GET' && pathname === '/api/health') {
       return sendJson(res, 200, {
         ok: true,
-        service: 'ddo-orb',
+        service: 'ddo-pet',
         port,
         lanIp: getPrimaryLanIp(),
         clients: sseClients.size,
@@ -234,9 +234,9 @@ function createServer(port = PORT, host = HOST) {
     }
 
     // --- Direct APK Download for Mate 10 Pro ---
-    if (req.method === 'GET' && pathname === '/ddo-orb.apk') {
+    if (req.method === 'GET' && (pathname === '/ddo-pet.apk' || pathname === '/ddo-orb.apk')) {
       return serveStatic(res, DIST_APK, {
-        'Content-Disposition': 'attachment; filename="ddo-orb.apk"'
+        'Content-Disposition': 'attachment; filename="ddo-pet.apk"'
       });
     }
 
@@ -278,13 +278,13 @@ if (require.main === module) {
     const ip = getPrimaryLanIp();
     const all = getLanAddresses();
     console.log('');
-    console.log('  ◈  DDO-ORB SERVER ONLINE');
+    console.log('  ◈  DDO-PET SERVER ONLINE');
     console.log('  ──────────────────────────────────────────');
     console.log(`  Port      : ${port} (bind ${host})`);
     console.log(`  Display   : http://${ip}:${port}/`);
     console.log(`  Admin UI  : http://localhost:${port}/admin`);
     if (fs.existsSync(DIST_APK)) {
-      console.log(`  APK DL    : http://${ip}:${port}/ddo-orb.apk`);
+      console.log(`  APK DL    : http://${ip}:${port}/ddo-pet.apk`);
     }
     if (all.length > 1) {
       console.log(`  All IPs   : ${all.map((a) => `${a.name}:${a.address}`).join(', ')}`);

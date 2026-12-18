@@ -20,7 +20,7 @@ const MODE_DEFAULTS = {
   sleep:   { label: 'OLED // LOW POWER', text: 'STATUS: SLEEP', accent: 'mono', intensity: 0.10 }
 };
 
-class OrbStateStore {
+class PetStateStore {
   constructor() {
     this.base = {
       mode: 'focus',
@@ -195,4 +195,4 @@ function clamp(n, min, max) {
   return Math.max(min, Math.min(max, n));
 }
 
-module.exports = { OrbStateStore, VALID_MODES, VALID_ACCENTS, VALID_SHAPES, VALID_PALETTES, VALID_THEMES, VALID_CUES };
+module.exports = { PetStateStore, OrbStateStore: PetStateStore, VALID_MODES, VALID_ACCENTS, VALID_SHAPES, VALID_PALETTES, VALID_THEMES, VALID_CUES };

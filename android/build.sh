@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 ANDROID_DIR="$ROOT_DIR/android"
 BUILD_DIR="$ANDROID_DIR/build"
 DIST_DIR="$ROOT_DIR/dist"
-KEYSTORE="$ANDROID_DIR/ddo-orb.keystore"
+KEYSTORE="$ANDROID_DIR/ddo-pet.keystore"
 
 # Resolve Android SDK & Build Tools
 SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
@@ -36,12 +36,12 @@ echo "Using BUILD_TOOLS=$BUILD_TOOLS_DIR"
 echo "Using PLATFORM=$PLATFORM_DIR"
 
 rm -rf "$BUILD_DIR"
-mkdir -p "$BUILD_DIR/gen/cn/ddoai/orb" "$BUILD_DIR/obj" "$BUILD_DIR/dex" "$BUILD_DIR/assets/www" "$DIST_DIR"
+mkdir -p "$BUILD_DIR/gen/cn/ddoai/pet" "$BUILD_DIR/obj" "$BUILD_DIR/dex" "$BUILD_DIR/assets/www" "$DIST_DIR"
 
 # Auto-detect host LAN IP so APK connects out-of-the-box with zero manual setup
 DEFAULT_IP="$(node -e "console.log(require('$ROOT_DIR/server/network').getPrimaryLanIp())" 2>/dev/null || true)"
-if [ -n "${DDO_ORB_DEFAULT_HOST:-}" ]; then
-  DEFAULT_HOST="$DDO_ORB_DEFAULT_HOST"
+if [ -n "${DDO_PET_DEFAULT_HOST:-${DDO_ORB_DEFAULT_HOST:-}}" ]; then
+  DEFAULT_HOST="${DDO_PET_DEFAULT_HOST:-$DDO_ORB_DEFAULT_HOST}"
 elif [ -n "$DEFAULT_IP" ] && [ "$DEFAULT_IP" != "127.0.0.1" ]; then
   DEFAULT_HOST="http://${DEFAULT_IP}:27182"
 else
@@ -52,8 +52,8 @@ VERSION_CODE="$(grep -o 'versionCode="[0-9]*"' "$ANDROID_DIR/AndroidManifest.xml
 VERSION_CODE="${VERSION_CODE:-1}"
 echo "Baking DEFAULT_HOST=$DEFAULT_HOST | CLIENT_HASH=$CLIENT_HASH | VERSION_CODE=$VERSION_CODE"
 
-cat > "$BUILD_DIR/gen/cn/ddoai/orb/BuildConfig.java" <<EOF
-package cn.ddoai.orb;
+cat > "$BUILD_DIR/gen/cn/ddoai/pet/BuildConfig.java" <<EOF
+package cn.ddoai.pet;
 
 public final class BuildConfig {
     public static final String DEFAULT_HOST = "$DEFAULT_HOST";
@@ -83,9 +83,9 @@ cp "$ROOT_DIR/client/manifest.json" "$BUILD_DIR/assets/www/manifest.json"
 javac --release 8 \
   -classpath "$ANDROID_JAR" \
   -d "$BUILD_DIR/obj" \
-  "$BUILD_DIR/gen/cn/ddoai/orb/R.java" \
-  "$BUILD_DIR/gen/cn/ddoai/orb/BuildConfig.java" \
-  "$ANDROID_DIR/src/cn/ddoai/orb/MainActivity.java"
+  "$BUILD_DIR/gen/cn/ddoai/pet/R.java" \
+  "$BUILD_DIR/gen/cn/ddoai/pet/BuildConfig.java" \
+  "$ANDROID_DIR/src/cn/ddoai/pet/MainActivity.java"
 
 # 4. Convert .class -> classes.dex via d8
 CLASS_FILES=()
@@ -102,22 +102,22 @@ while IFS= read -r -d '' f; do CLASS_FILES+=("$f"); done < <(find "$BUILD_DIR/ob
 if [ ! -f "$KEYSTORE" ]; then
   keytool -genkeypair -v \
     -keystore "$KEYSTORE" \
-    -alias ddo-orb \
+    -alias ddo-pet \
     -keyalg RSA -keysize 2048 -validity 10950 \
-    -storepass ddoorb2026 -keypass ddoorb2026 \
-    -dname "CN=ddo-orb, OU=Ddo, O=DdoAI, L=Local, S=Local, C=CN"
+    -storepass ddopet2026 -keypass ddopet2026 \
+    -dname "CN=Ddo-Pet, OU=Ddo, O=DdoAI, L=Local, S=Local, C=CN"
 fi
 
 # 8. Sign APK (v1 + v2 + v3 schemes for Android 7 through Android 14 / HarmonyOS)
 "$BUILD_TOOLS_DIR/apksigner" sign \
   --ks "$KEYSTORE" \
-  --ks-key-alias ddo-orb \
-  --ks-pass pass:ddoorb2026 \
-  --key-pass pass:ddoorb2026 \
+  --ks-key-alias ddo-pet \
+  --ks-pass pass:ddopet2026 \
+  --key-pass pass:ddopet2026 \
   --v1-signing-enabled true \
   --v2-signing-enabled true \
-  --out "$DIST_DIR/ddo-orb.apk" \
+  --out "$DIST_DIR/ddo-pet.apk" \
   "$BUILD_DIR/aligned.apk"
 
-"$BUILD_TOOLS_DIR/apksigner" verify --verbose "$DIST_DIR/ddo-orb.apk"
-ls -lh "$DIST_DIR/ddo-orb.apk"
+"$BUILD_TOOLS_DIR/apksigner" verify --verbose "$DIST_DIR/ddo-pet.apk"
+ls -lh "$DIST_DIR/ddo-pet.apk"

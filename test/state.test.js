@@ -1,10 +1,10 @@
 'use strict';
 
 const assert = require('assert');
-const { OrbStateStore } = require('../server/state');
+const { PetStateStore } = require('../server/state');
 
 function runTests() {
-  const store = new OrbStateStore();
+  const store = new PetStateStore();
 
   // 1. Default snapshot
   const init = store.getSnapshot();
@@ -63,7 +63,7 @@ function runTests() {
     assert.strictEqual(store.getSnapshot().base.mode, 'standby');
 
     unsub();
-    console.log('✓ All ddo-orb state tests passed (8/8)');
+    console.log('✓ All ddo-pet state tests passed (8/8)');
   }, 320);
 }
 

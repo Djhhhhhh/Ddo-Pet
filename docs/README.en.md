@@ -1,7 +1,7 @@
-<h1 align="center">ddo-orb</h1>
+<h1 align="center">Ddo-Pet</h1>
 
 <p align="center">
-  <img src="header.svg" alt="ddo-orb — Zero-dependency LAN desk companion and cyber desk pet" width="100%" />
+  <img src="header.svg" alt="Ddo-Pet — Zero-dependency LAN desk companion and cyber desk pet" width="100%" />
 </p>
 
 <p align="center">
@@ -13,7 +13,7 @@
 
 <p align="center"><a href="../README.md">简体中文</a> · English</p>
 
-> **ddo-orb** is a **zero-dependency LAN desk companion display and cyber desk pet** (`Orbital Core × NEKO-01`). It repurposes an old 18:9 OLED smartphone (designed around Huawei Mate 10 Pro) into a calm, architectural wireframe companion screen with one-way Mac push over port `27182` and built-in **Wi-Fi OTA hot updates** so you never have to reinstall the APK for UI changes.
+> **Ddo-Pet** is a **zero-dependency LAN desk companion display and cyber desk pet** (`Orbital Core × NEKO-01`). It repurposes an old 18:9 OLED smartphone (designed around Huawei Mate 10 Pro) into a calm, architectural wireframe companion screen with one-way Mac push over port `27182` and built-in **Wi-Fi OTA hot updates** so you never have to reinstall the APK for UI changes.
 
 ---
 
@@ -29,8 +29,8 @@
 ## Quick Start
 
 ```bash
-git clone https://github.com/Djhhhhhh/ddo-orb.git
-cd ddo-orb
+git clone https://github.com/Djhhhhhh/Ddo-Pet.git
+cd Ddo-Pet
 npm start
 ```
 
@@ -40,26 +40,26 @@ npm start
 
 ```bash
 ./android/build.sh
-# Install dist/ddo-orb.apk once via http://<YOUR_LAN_IP>:27182/ddo-orb.apk
+# Install dist/ddo-pet.apk once via http://<YOUR_LAN_IP>:27182/ddo-pet.apk
 ```
 
-After the initial APK install, any edits to `client/index.html` or `client/engine.js` are pushed automatically to connected phones over LAN (or manually via `ddo-orb reload`).
+After the initial APK install, any edits to `client/index.html` or `client/engine.js` are pushed automatically to connected phones over LAN (or manually via `ddo-pet reload`).
 
 ## CLI & Tests
 
 ```bash
 npm test
-./bin/ddo-orb.js focus "STATUS: DEEP WORK"
-./bin/ddo-orb.js msg "Time for a short break" --ttl 30 --accent cyan
-./bin/ddo-orb.js cue glassKnock
-./bin/ddo-orb.js theme christmas
-./bin/ddo-orb.js reload
+./bin/ddo-pet.js focus "STATUS: DEEP WORK"
+./bin/ddo-pet.js msg "Time for a short break" --ttl 30 --accent cyan
+./bin/ddo-pet.js cue glassKnock
+./bin/ddo-pet.js theme christmas
+./bin/ddo-pet.js reload
 ```
 
 ## Architecture
 
 <p align="center">
-  <img src="architecture.svg" alt="ddo-orb architecture" width="880" />
+  <img src="architecture.svg" alt="Ddo-Pet architecture" width="880" />
 </p>
 
 ## License

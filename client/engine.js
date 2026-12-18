@@ -1548,7 +1548,7 @@
     ctx.fillStyle = rgba(cWire, 0.28 * liveDim);
     ctx.font = '500 8.5px ui-monospace, monospace';
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText(xmasAlpha > 0.5 ? 'DDO-ORB // XMAS ❄' : 'DDO-ORB // 18:9', PAD + 8, PAD + 7);
+    ctx.fillText(xmasAlpha > 0.5 ? 'DDO-PET // XMAS ❄' : 'DDO-PET // 18:9', PAD + 8, PAD + 7);
     ctx.textAlign = 'right';
     ctx.fillText(hostState.connected ? 'LAN ●' : 'LOCAL ○', W - PAD - 8, PAD + 7);
 
@@ -1789,14 +1789,19 @@
   });
 
   // --- Host Connection Management (SSE with Seamless Offline Fallback) ---
-  var STORAGE_KEY = 'ddo_orb_host';
+  var STORAGE_KEY = 'ddo_pet_host';
   var es = null;
   var reconnectTimer = null;
   var connStatusText = '等待连接';
 
+  function getNativeBridge() {
+    return window.DdoPetNative || window.DdoOrbNative || null;
+  }
+
   function hasNativeSseBridge() {
     try {
-      return !!(window.DdoOrbNative && typeof window.DdoOrbNative.hasNativeSse === 'function' && window.DdoOrbNative.hasNativeSse());
+      var nb = getNativeBridge();
+      return !!(nb && typeof nb.hasNativeSse === 'function' && nb.hasNativeSse());
     } catch (_) { return false; }
   }
 
@@ -1809,7 +1814,7 @@
     }
   }
 
-  window.DdoOrbOnNativeStatus = function (connected, detail) {
+  function onNativeStatus(connected, detail) {
     var wasConnected = hostState.connected;
     hostState.connected = !!connected;
     setConnDiagnostic(hostState.connected, detail);
@@ -1819,16 +1824,20 @@
     } else if (wasConnected) {
       requestCue('offlineSleep');
     }
-  };
+  }
+  window.DdoPetOnNativeStatus = onNativeStatus;
+  window.DdoOrbOnNativeStatus = onNativeStatus;
 
-  window.DdoOrbOnNativeEvent = function (eventType, jsonStr) {
+  function onNativeEvent(eventType, jsonStr) {
     hostState.connected = true;
     setConnDiagnostic(true, '已连接 ' + getSavedHost());
     if (petTerminal && petTerminal.persistent) clearPetTerminal();
     try {
       applyServerPayload(JSON.parse(jsonStr));
     } catch (_) {}
-  };
+  }
+  window.DdoPetOnNativeEvent = onNativeEvent;
+  window.DdoOrbOnNativeEvent = onNativeEvent;
 
   function normalizeHost(raw) {
     var s = String(raw || '').trim().replace(/\/+$/, '');
@@ -1844,13 +1853,14 @@
       return window.location.origin;
     }
     try {
-      if (window.DdoOrbNative && typeof window.DdoOrbNative.getHost === 'function') {
-        var nh = window.DdoOrbNative.getHost();
+      var nb = getNativeBridge();
+      if (nb && typeof nb.getHost === 'function') {
+        var nh = nb.getHost();
         if (nh) return normalizeHost(nh);
       }
     } catch (_) {}
     try {
-      var stored = localStorage.getItem(STORAGE_KEY) || '';
+      var stored = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ddo_orb_host') || '';
       if (stored) return normalizeHost(stored);
     } catch (_) {}
     return '';
@@ -1860,8 +1870,9 @@
     var norm = normalizeHost(val);
     try { localStorage.setItem(STORAGE_KEY, norm); } catch (_) {}
     try {
-      if (window.DdoOrbNative && typeof window.DdoOrbNative.setHost === 'function') {
-        window.DdoOrbNative.setHost(norm);
+      var nb = getNativeBridge();
+      if (nb && typeof nb.setHost === 'function') {
+        nb.setHost(norm);
       }
     } catch (_) {}
     return norm;
@@ -2012,6 +2023,7 @@
   });
 
   // Expose minimal hook for Android native menu / long-press if needed
+  window.DdoPetOpenSettings = openModal;
   window.DdoOrbOpenSettings = openModal;
 
   // Browser WakeLock fallback when opened in Chrome/PWA
@@ -2021,7 +2033,8 @@
 
   // Show brief confirmation when APK just hot-updated client bundle over Wi-Fi
   try {
-    if (window.DdoOrbNative && typeof window.DdoOrbNative.consumeOtaFlag === 'function' && window.DdoOrbNative.consumeOtaFlag()) {
+    var nbOta = getNativeBridge();
+    if (nbOta && typeof nbOta.consumeOtaFlag === 'function' && nbOta.consumeOtaFlag()) {
       pulseRing = 1.0;
       coreFlash = 0.72;
       setPetTerminal('SYS // OTA_UPDATED', '> 客户端已热更新至最新版本 ✓', 'cyan', false, false, true);

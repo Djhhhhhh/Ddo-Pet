@@ -5,8 +5,8 @@ const http = require('http');
 const { spawn } = require('child_process');
 const path = require('path');
 
-const PORT = Number(process.env.DDO_ORB_PORT || 27182);
-const HOST = process.env.DDO_ORB_TARGET || '127.0.0.1';
+const PORT = Number(process.env.DDO_PET_PORT || process.env.DDO_ORB_PORT || 27182);
+const HOST = process.env.DDO_PET_TARGET || process.env.DDO_ORB_TARGET || '127.0.0.1';
 
 function request(method, pathname, body) {
   return new Promise((resolve, reject) => {
@@ -57,28 +57,28 @@ function parseFlags(args) {
 
 function printHelp() {
   console.log(`
-ddo-orb — Mate 10 Pro Orbital Core 桌宠单向控制 CLI (默认端口 ${PORT})
+ddo-pet — Mate 10 Pro 赛博桌宠与伴生屏单向控制 CLI (默认端口 ${PORT})
 
 用法:
-  ddo-orb start                          启动本地局域网服务端 (端口 ${PORT})
-  ddo-orb status                         查看服务运行状态与已连接设备数
-  ddo-orb focus [文案]                   切换到专注态 (DEEP WORK)
-  ddo-orb audio [歌名/文案]              切换到听歌律动态
-  ddo-orb standby [文案]                 切换到待机纯时钟态
-  ddo-orb away [文案]                    切换到暂离态
-  ddo-orb sleep                          切换到夜间低功耗防烧屏休眠
-  ddo-orb msg "<文案>" [--ttl 20] [--label "MAC // NOTE"] [--accent cyan|amber|emerald|coral|mono]
+  ddo-pet start                          启动本地局域网服务端 (端口 ${PORT})
+  ddo-pet status                         查看服务运行状态与已连接设备数
+  ddo-pet focus [文案]                   切换到专注态 (DEEP WORK)
+  ddo-pet audio [歌名/文案]              切换到听歌律动态
+  ddo-pet standby [文案]                 切换到待机纯时钟态
+  ddo-pet away [文案]                    切换到暂离态
+  ddo-pet sleep                          切换到夜间低功耗防烧屏休眠
+  ddo-pet msg "<文案>" [--ttl 20] [--label "MAC // NOTE"] [--accent cyan|amber|emerald|coral|mono]
                                          推送临时短句 (默认 20s 自动恢复；--ttl 0 为常驻)
-  ddo-orb reload                         推送 OTA 热更新，让手机端免重装立即刷新最新版本
-  ddo-orb cue <动作名>                   触发桌宠指定动作/第四面墙剧本:
+  ddo-pet reload                         推送 OTA 热更新，让手机端免重装立即刷新最新版本
+  ddo-pet cue <动作名>                   触发桌宠指定动作/第四面墙剧本:
                                          glassKnock | tiltDigit | orbitDrift | orbClaim |
                                          strumTalk | quietCare | orbWalk | orbNap |
-                                         leftClimb | wallKick | trampoline | floorNap | headpat
-  ddo-orb pulse                          触发外环单次信号脉冲波
-  ddo-orb palette <cyanAmber|iceViolet|tactical|frostPine>   切换双色全息色系
-  ddo-orb shape <auto|geodesic|gyro|lattice|tree>            切换或锁定 3D 核心形态
-  ddo-orb theme <default|christmas>                          装配或卸载节日主题（如圣诞树 + 飘雪）
-  ddo-orb reset                                              重置回默认待机态
+                                         leftClimb | wallKick | trampoline | floorNap | headpat | xmasSnow
+  ddo-pet pulse                          触发外环单次信号脉冲波
+  ddo-pet palette <cyanAmber|iceViolet|tactical|frostPine>   切换双色全息色系
+  ddo-pet shape <auto|geodesic|gyro|lattice|tree>            切换或锁定 3D 核心形态
+  ddo-pet theme <default|christmas>                          装配或卸载节日主题（如圣诞树 + 飘雪）
+  ddo-pet reset                                              重置回默认待机态
 `);
 }
 
@@ -115,7 +115,7 @@ async function main() {
       });
     } else if (cmd === 'msg') {
       if (!textArg) {
-        console.error('请提供要推送的文案，例如: ddo-orb msg "写完这段就休息" --ttl 60');
+        console.error('请提供要推送的文案，例如: ddo-pet msg "写完这段就休息" --ttl 60');
         process.exit(1);
       }
       res = await request('POST', '/api/state', {
@@ -159,7 +159,7 @@ async function main() {
       process.exit(1);
     }
   } catch (err) {
-    console.error(`✗ 无法连接到 ddo-orb 服务 (${HOST}:${PORT})，请先运行: ddo-orb start`);
+    console.error(`✗ 无法连接到 ddo-pet 服务 (${HOST}:${PORT})，请先运行: ddo-pet start`);
     process.exit(1);
   }
 }

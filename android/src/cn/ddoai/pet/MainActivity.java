@@ -1,4 +1,4 @@
-package cn.ddoai.orb;
+package cn.ddoai.pet;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -25,7 +25,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 public class MainActivity extends Activity {
-    private static final String PREFS_NAME = "ddo_orb_prefs";
+    private static final String PREFS_NAME = "ddo_pet_prefs";
     private static final String KEY_HOST = "mac_host";
     private static final String KEY_CLIENT_HASH = "client_hash";
     private static final String KEY_APK_VER = "apk_ver";
@@ -92,7 +92,7 @@ public class MainActivity extends Activity {
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         }
 
-        webView.addJavascriptInterface(new NativeBridge(), "DdoOrbNative");
+        webView.addJavascriptInterface(new NativeBridge(), "DdoPetNative");
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
@@ -226,7 +226,7 @@ public class MainActivity extends Activity {
                     updating = false;
                 }
             }
-        }, "ddo-orb-ota");
+        }, "ddo-pet-ota");
         t.setDaemon(true);
         t.start();
     }
@@ -305,7 +305,7 @@ public class MainActivity extends Activity {
                     }
                 }
             }
-        }, "ddo-orb-sse");
+        }, "ddo-pet-sse");
         sseThread.setDaemon(true);
         sseThread.start();
     }
@@ -341,7 +341,7 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 if (webView == null) return;
-                String js = "if(window.DdoOrbOnNativeEvent){window.DdoOrbOnNativeEvent("
+                String js = "if(window.DdoPetOnNativeEvent){window.DdoPetOnNativeEvent("
                     + JSONObject.quote(eventType) + ","
                     + JSONObject.quote(jsonData) + ");}";
                 webView.evaluateJavascript(js, null);
@@ -355,7 +355,7 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 if (webView == null) return;
-                String js = "if(window.DdoOrbOnNativeStatus){window.DdoOrbOnNativeStatus("
+                String js = "if(window.DdoPetOnNativeStatus){window.DdoPetOnNativeStatus("
                     + (connected ? "true" : "false") + ","
                     + JSONObject.quote(detail == null ? "" : detail) + ");}";
                 webView.evaluateJavascript(js, null);

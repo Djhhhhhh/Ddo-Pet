@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="ddo-orb：零依赖局域网桌面伴生屏与赛博桌宠系统">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Ddo-Pet：零依赖局域网桌面伴生屏与赛博桌宠系统">
   <defs>
     <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
       <path d="M 0.5 0 V 42 M 0 0.5 H 42" stroke="rgba(79,209,197,.035)" stroke-width="1" fill="none"/>
@@ -23,7 +23,7 @@
     <rect width="1200" height="300" fill="url(#gamber)"/>
 
     <!-- Ghost watermark -->
-    <text x="1164" y="286" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace" font-size="128" font-weight="700" letter-spacing="6" fill="none" stroke="rgba(79,209,197,.09)" stroke-width="1">ORB</text>
+    <text x="1164" y="286" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace" font-size="128" font-weight="700" letter-spacing="6" fill="none" stroke="rgba(79,209,197,.09)" stroke-width="1">PET</text>
 
     <!-- Orbital wireframe emblem on right-upper decorative accent -->
     <g transform="translate(1030,136)" opacity=".9">
@@ -57,8 +57,8 @@
     </g>
 
     <!-- Title + glow -->
-    <text x="150" y="99" font-family="'Space Grotesk', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="46" font-weight="700" letter-spacing="-0.5" fill="#4FD1C5" opacity=".22" filter="url(#soft)">ddo-orb</text>
-    <text x="150" y="99" font-family="'Space Grotesk', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="46" font-weight="700" letter-spacing="-0.5" fill="#E6F1FF">ddo-orb</text>
+    <text x="150" y="99" font-family="'Space Grotesk', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="46" font-weight="700" letter-spacing="-0.5" fill="#4FD1C5" opacity=".22" filter="url(#soft)">Ddo-Pet</text>
+    <text x="150" y="99" font-family="'Space Grotesk', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="46" font-weight="700" letter-spacing="-0.5" fill="#E6F1FF">Ddo-Pet</text>
 
     <!-- Tagline -->
     <text x="82" y="136" font-family="'Space Grotesk', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="21" font-weight="500" fill="#9FB3D1">把旧手机变成<tspan fill="#4FD1C5">桌面轨道核心</tspan>，把<tspan fill="#E5A446">安静陪伴</tspan>留给你。</text>
