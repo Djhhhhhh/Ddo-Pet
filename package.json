@@ -1,0 +1,39 @@
+{
+  "name": "ddo-orb",
+  "version": "1.0.4",
+  "description": "零依赖局域网桌面伴生屏与赛博桌宠系统（Orbital Core × NEKO-01）：Mac 单向推送服务端、CLI、Web 控制台与 60fps OTA 热更新 Android 客户端",
+  "license": "MIT",
+  "private": false,
+  "author": "Djhhhhhh",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Djhhhhhh/ddo-orb.git"
+  },
+  "homepage": "https://github.com/Djhhhhhh/ddo-orb#readme",
+  "bugs": {
+    "url": "https://github.com/Djhhhhhh/ddo-orb/issues"
+  },
+  "keywords": [
+    "ddo",
+    "desk-companion",
+    "desk-pet",
+    "oled",
+    "android",
+    "sse",
+    "zero-dependency",
+    "huawei-mate-10-pro"
+  ],
+  "main": "server/index.js",
+  "bin": {
+    "ddo-orb": "./bin/ddo-orb.js"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "cli": "node bin/ddo-orb.js",
+    "build:apk": "./android/build.sh",
+    "test": "node test/state.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

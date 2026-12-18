@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#04060A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <title>ddo-orb</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #04060A;
+      color: #ECF2F8;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "PingFang SC", sans-serif;
+    }
+    #wrap {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #04060A;
+    }
+    #stage {
+      width: 100vw;
+      height: 100vh;
+      max-width: 200vh;
+      max-height: 50vw;
+      display: block;
+      transform: translateZ(0);
+      will-change: transform;
+    }
+    /* Invisible 3-tap hotspot on top-left corner to open Mac Host settings */
+    #cfgHotspot {
+      position: fixed; top: 0; left: 0;
+      width: 96px; height: 56px;
+      z-index: 20;
+    }
+    /* Minimal Dark Settings Modal (only shown on 3-tap top-left or first APK launch) */
+    #cfgModal {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(4, 6, 10, 0.88);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    #cfgModal.open { display: flex; }
+    .cfg-card {
+      width: 100%; max-width: 380px;
+      background: #0D1118;
+      border: 1px solid rgba(204, 226, 238, 0.18);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .cfg-title { font-size: 13px; color: #4FD1C5; letter-spacing: 0.06em; }
+    .cfg-hint { font-size: 11.5px; color: #8496AA; line-height: 1.45; }
+    .cfg-input {
+      width: 100%; padding: 10px 12px;
+      background: #05070B; color: #ECF2F8;
+      border: 1px solid rgba(204, 226, 238, 0.22);
+      border-radius: 8px; font-size: 14px; font-family: inherit;
+    }
+    .cfg-row { display: flex; gap: 8px; justify-content: flex-end; }
+    .cfg-btn {
+      padding: 8px 14px; border-radius: 8px; font-size: 12px;
+      border: 1px solid rgba(204, 226, 238, 0.2);
+      background: #141B26; color: #ECF2F8; font-family: inherit;
+    }
+    .cfg-btn.primary { background: #4FD1C5; color: #04060A; border-color: #4FD1C5; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <canvas id="stage"></canvas>
+  </div>
+
+  <div id="cfgHotspot" aria-label="设置 Mac 地址"></div>
+
+  <div id="cfgModal">
+    <div class="cfg-card">
+      <div class="cfg-title">DDO-ORB // 连接 Mac 地址设置</div>
+      <div class="cfg-hint">已默认内置你的 Mac 局域网地址，打开即自动连接。仅在更换 Wi-Fi / IP 变化时需修改（连点屏幕左上角 3 下唤出）。</div>
+      <input id="cfgHostInput" class="cfg-input" type="text" placeholder="192.168.x.x:27182" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+      <div id="cfgStatus" class="cfg-hint" style="color:#E5A446;">状态: 等待连接...</div>
+      <div class="cfg-row">
+        <button id="cfgCancel" class="cfg-btn" type="button">关闭</button>
+        <button id="cfgSave" class="cfg-btn primary" type="button">保存并连接</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="engine.js"></script>
+</body>
+</html>

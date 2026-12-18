@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ddo-orb · Mac 控制台</title>
+  <style>
+    :root {
+      --bg: #080B10;
+      --card: #10151E;
+      --border: rgba(204, 226, 238, 0.14);
+      --ink: #ECF2F8;
+      --muted: #8496AA;
+      --cyan: #4FD1C5;
+      --amber: #E5A446;
+      --ok: #58C99A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", ui-monospace, monospace;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .title { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .meta { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+    .pill { padding: 3px 9px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); color: var(--cyan); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .sec-title { font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; display: flex; justify-content: space-between; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button {
+      background: #171E2B; color: var(--ink); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; font-size: 12px; cursor: pointer;
+      font-family: inherit; transition: border-color 0.2s, background 0.2s;
+    }
+    button:hover { border-color: var(--cyan); }
+    button.active { background: rgba(79, 209, 197, 0.16); border-color: var(--cyan); color: var(--cyan); }
+    button.primary { background: var(--cyan); color: #05080D; border-color: var(--cyan); font-weight: 600; }
+    button.amber { border-color: rgba(229, 164, 70, 0.45); color: var(--amber); }
+    input[type="text"], input[type="number"] {
+      background: #0A0E15; color: var(--ink); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit;
+    }
+    input[type="text"] { flex: 1; min-width: 180px; }
+    input[type="range"] { flex: 1; accent-color: var(--cyan); }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .toast { font-size: 12px; font-family: ui-monospace, monospace; color: var(--ok); min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div class="title"><span class="dot"></span><span>ddo-orb · Mac 局域网控制台</span></div>
+      <div class="meta">
+        <span class="pill" id="lanBadge">LAN: --</span>
+        <span id="clientBadge">在线手机: 0</span>
+        <button id="btnOtaReload" style="padding:4px 10px;font-size:11.5px;border-color:rgba(79,209,197,0.45);color:var(--cyan);">热更新手机端 ↻</button>
+        <a id="apkLink" href="/ddo-orb.apk" style="display:none;">下载 APK ↗</a>
+        <a href="/" target="_blank">本机预览屏 ↗</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>1. 推送临时消息 / 短句（到期自动恢复原状态）</span><span id="liveStateBadge">当前: --</span></div>
+      <div class="row">
+        <input id="msgLabel" type="text" placeholder="标签 (可选，如 MAC // NOTE)" value="MAC // DISPATCH" style="max-width:190px;" />
+        <input id="msgText" type="text" placeholder="输入要展示在 Mate 10 Pro 上的一句话..." maxlength="50" />
+      </div>
+      <div class="row">
+        <label style="font-size:12px;color:var(--muted);">停留秒数 (0=常驻覆盖):
+          <input id="msgTtl" type="number" min="0" max="3600" value="20" style="width:72px;margin-left:6px;" />
+        </label>
+        <button data-ttl="15">15s</button>
+        <button data-ttl="30">30s</button>
+        <button data-ttl="60">60s</button>
+        <button data-ttl="0">常驻</button>
+      </div>
+      <div class="row">
+        <button class="primary" id="btnSend">立即推送到手机</button>
+        <button id="btnClearOverlay">恢复默认状态</button>
+        <button class="amber" id="btnPulse">单次脉冲波 ◉</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>2. 基底模式 & 视觉主题</span><span>BASE MODE</span></div>
+      <div class="grid" id="modeGrid">
+        <button data-mode="focus">FOCUS 专注</button>
+        <button data-mode="standby">STANDBY 待机</button>
+        <button data-mode="audio">AUDIO 听歌</button>
+        <button data-mode="away">AWAY 暂离</button>
+        <button data-mode="sleep">SLEEP 休眠</button>
+      </div>
+      <div class="row" style="padding-top:6px;">
+        <span style="font-size:12px;color:var(--muted);">波动烈度:</span>
+        <input id="intSlider" type="range" min="0.1" max="1" step="0.05" value="0.45" />
+        <span id="intNum" style="font-family:ui-monospace,monospace;font-size:12px;width:36px;">0.45</span>
+      </div>
+      <div class="row">
+        <span style="font-size:12px;color:var(--muted);">全息色系:</span>
+        <button data-pal="cyanAmber">冰青 × 琥珀</button>
+        <button data-pal="iceViolet">冷铂 × 霓紫</button>
+        <button data-pal="tactical">战术琥珀</button>
+        <span style="font-size:12px;color:var(--muted);margin-left:8px;">3D 形态:</span>
+        <button data-shape="auto">AUTO</button>
+        <button data-shape="geodesic">测地线</button>
+        <button data-shape="gyro">陀螺环</button>
+        <button data-shape="lattice">晶格</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>3. 远程触发 NEKO-01 桌宠动作与第四面墙</span><span>POST /api/action</span></div>
+      <div class="grid">
+        <button class="amber" data-cue="glassKnock">隔屏敲玻璃</button>
+        <button data-cue="tiltDigit">戳歪时钟扶正</button>
+        <button data-cue="orbitDrift">扒拉 3D 球</button>
+        <button data-cue="orbClaim">球顶占领睡觉</button>
+        <button data-cue="strumTalk">拨声纹吐槽</button>
+        <button data-cue="quietCare">温柔第四面墙</button>
+        <button data-cue="orbWalk">绕球环漫步</button>
+        <button data-cue="wallKick">三角蹬墙跳</button>
+        <button data-cue="trampoline">声纹蹦床跳</button>
+        <button data-cue="leftClimb">左墙跃球</button>
+        <button data-cue="knead">原地踩奶</button>
+        <button data-cue="groomYawn">理毛打哈欠</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const toastEl = document.getElementById('toast');
+    function toast(msg) {
+      toastEl.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    }
+
+    async function post(url, body) {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const d = await r.json();
+      refresh();
+      return d;
+    }
+
+    async function refresh() {
+      try {
+        const r = await fetch('/api/state');
+        const d = await r.json();
+        document.getElementById('lanBadge').textContent = `${d.lanIp}:${d.port}`;
+        document.getElementById('clientBadge').textContent = `在线手机: ${d.clients}`;
+        document.getElementById('apkLink').style.display = d.hasApk ? 'inline' : 'none';
+
+        const base = d.snapshot.base;
+        const ov = d.snapshot.overlay;
+        const liveBadge = document.getElementById('liveStateBadge');
+        if (ov) {
+          const sec = Math.max(1, Math.ceil((ov.remainingMs || 0) / 1000));
+          liveBadge.textContent = `临时消息 (${sec}s): ${ov.text}`;
+          liveBadge.style.color = '#4FD1C5';
+        } else {
+          liveBadge.textContent = `基底 [${base.mode.toUpperCase()}]: ${base.text}`;
+          liveBadge.style.color = '#8496AA';
+        }
+        document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === base.mode));
+        document.querySelectorAll('[data-pal]').forEach(b => b.classList.toggle('active', b.dataset.pal === base.palette));
+        document.querySelectorAll('[data-shape]').forEach(b => b.classList.toggle('active', b.dataset.shape === base.coreShape));
+        document.getElementById('intSlider').value = base.intensity;
+        document.getElementById('intNum').textContent = Number(base.intensity).toFixed(2);
+      } catch (_) {}
+    }
+
+    document.querySelectorAll('[data-ttl]').forEach(b => b.onclick = () => {
+      document.getElementById('msgTtl').value = b.dataset.ttl;
+    });
+
+    document.getElementById('btnSend').onclick = async () => {
+      const text = document.getElementById('msgText').value.trim();
+      if (!text) return;
+      const label = document.getElementById('msgLabel').value.trim() || 'MAC // DISPATCH';
+      const ttl = Number(document.getElementById('msgTtl').value || 0);
+      await post('/api/state', { label, text, ttl, pulse: true });
+      toast(ttl > 0 ? `已推送临时消息 (${ttl}s 后自动恢复): ${text}` : `已设为常驻状态: ${text}`);
+    };
+    document.getElementById('btnClearOverlay').onclick = async () => {
+      await post('/api/state', { clearOverlay: true, restoreModeDefault: true, pulse: true });
+      toast('已恢复当前模式的默认状态');
+    };
+    document.getElementById('btnOtaReload').onclick = async () => {
+      const d = await post('/api/reload', {});
+      toast(`已向 ${d.clients || 0} 台设备推送热更新 (hash=${d.clientHash || '--'})`);
+    };
+    document.getElementById('btnPulse').onclick = async () => {
+      await post('/api/action', { pulse: true });
+      toast('已触发单次脉冲波');
+    };
+    document.querySelectorAll('[data-mode]').forEach(b => b.onclick = async () => {
+      await post('/api/state', { mode: b.dataset.mode, pulse: true });
+      toast(`切换模式 → ${b.dataset.mode}`);
+    });
+    document.querySelectorAll('[data-pal]').forEach(b => b.onclick = async () => {
+      await post('/api/state', { palette: b.dataset.pal });
+      toast(`切换色系 → ${b.dataset.pal}`);
+    });
+    document.querySelectorAll('[data-shape]').forEach(b => b.onclick = async () => {
+      await post('/api/state', { coreShape: b.dataset.shape });
+      toast(`切换 3D 形态 → ${b.dataset.shape}`);
+    });
+    document.querySelectorAll('[data-cue]').forEach(b => b.onclick = async () => {
+      await post('/api/action', { cue: b.dataset.cue, pulse: true });
+      toast(`已触发动作 → ${b.dataset.cue}`);
+    });
+    document.getElementById('intSlider').onchange = async (e) => {
+      const v = Number(e.target.value);
+      document.getElementById('intNum').textContent = v.toFixed(2);
+      await post('/api/state', { intensity: v });
+      toast(`更新波动烈度 → ${v.toFixed(2)}`);
+    };
+
+    refresh();
+    setInterval(refresh, 5000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "ddo-orb",
+  "short_name": "ddo-orb",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#04060A",
+  "theme_color": "#04060A"
+}

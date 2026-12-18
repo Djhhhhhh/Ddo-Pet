@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-label="ddo-orb 系统架构图">
+  <defs>
+    <clipPath id="c"><rect width="960" height="300" rx="14"/></clipPath>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4FD1C5"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E5A446"/>
+    </marker>
+  </defs>
+
+  <g clip-path="url(#c)">
+    <rect width="960" height="300" fill="#070B14"/>
+
+    <!-- Column 1: Mac Control Surface -->
+    <rect x="24" y="24" width="268" height="252" rx="12" fill="#0D1320" stroke="#1D2C44" stroke-width="1"/>
+    <text x="44" y="52" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#4FD1C5" letter-spacing="1">01 // MAC CONTROL SURFACE</text>
+    <text x="44" y="74" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#E6F1FF">触发与控制层（本机）</text>
+
+    <rect x="42" y="92" width="232" height="44" rx="8" fill="#121B2B" stroke="rgba(79,209,197,.25)"/>
+    <text x="56" y="111" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#E6F1FF">ddo-orb CLI</text>
+    <text x="56" y="127" font-family="'PingFang SC', sans-serif" font-size="11" fill="#7C90AD">focus / msg / cue / palette / reload</text>
+
+    <rect x="42" y="146" width="232" height="44" rx="8" fill="#121B2B" stroke="rgba(79,209,197,.25)"/>
+    <text x="56" y="165" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#E6F1FF">Web Admin (:27182/admin)</text>
+    <text x="56" y="181" font-family="'PingFang SC', sans-serif" font-size="11" fill="#7C90AD">临时推送 · 基底切换 · 动作触发 · OTA</text>
+
+    <rect x="42" y="200" width="232" height="58" rx="8" fill="#121B2B" stroke="rgba(229,164,70,.25)"/>
+    <text x="56" y="219" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#E5A446">Open HTTP API</text>
+    <text x="56" y="235" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="#7C90AD">POST /api/state · /api/action</text>
+    <text x="56" y="249" font-family="'PingFang SC', sans-serif" font-size="10.5" fill="#7C90AD">可接入脚本 / 快捷指令 / AI Agent</text>
+
+    <!-- Column 2: LAN Server & OTA Engine -->
+    <rect x="346" y="24" width="268" height="252" rx="12" fill="#0D1320" stroke="#1D2C44" stroke-width="1"/>
+    <text x="366" y="52" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#E5A446" letter-spacing="1">02 // LAN RUNTIME (:27182)</text>
+    <text x="366" y="74" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#E6F1FF">零依赖状态与推送中枢</text>
+
+    <rect x="364" y="92" width="232" height="58" rx="8" fill="#121B2B" stroke="rgba(229,164,70,.3)"/>
+    <text x="378" y="111" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#E6F1FF">OrbStateStore</text>
+    <text x="378" y="127" font-family="'PingFang SC', sans-serif" font-size="11" fill="#7C90AD">Base 基底态 + TTL 临时覆盖栈</text>
+    <text x="378" y="142" font-family="'PingFang SC', sans-serif" font-size="10.5" fill="#7C90AD">到期自动广播恢复 · 抗跨端时钟差</text>
+
+    <rect x="364" y="160" width="232" height="44" rx="8" fill="#121B2B" stroke="rgba(79,209,197,.3)"/>
+    <text x="378" y="179" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#4FD1C5">SSE Stream (/events)</text>
+    <text x="378" y="195" font-family="'PingFang SC', sans-serif" font-size="11" fill="#7C90AD">单向长连接推送 + 20s 静默保活</text>
+
+    <rect x="364" y="214" width="232" height="44" rx="8" fill="#121B2B" stroke="rgba(79,209,197,.3)"/>
+    <text x="378" y="233" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#4FD1C5">fs.watch OTA Broadcaster</text>
+    <text x="378" y="249" font-family="'PingFang SC', sans-serif" font-size="11" fill="#7C90AD">clientHash 变化即直推热更新</text>
+
+    <!-- Column 3: Old Phone Display Client -->
+    <rect x="668" y="24" width="268" height="252" rx="12" fill="#0D1320" stroke="#1D2C44" stroke-width="1"/>
+    <text x="688" y="52" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#4FD1C5" letter-spacing="1">03 // ANDROID OLED DISPLAY</text>
+    <text x="688" y="74" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#E6F1FF">伴生屏端（Mate 10 Pro）</text>
+
+    <rect x="686" y="92" width="232" height="52" rx="8" fill="#121B2B" stroke="rgba(79,209,197,.25)"/>
+    <text x="700" y="111" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#E6F1FF">Native Shell (45KB APK)</text>
+    <text x="700" y="127" font-family="'PingFang SC', sans-serif" font-size="11" fill="#7C90AD">原生 Java SSE + 原子落盘热更新</text>
+    <text x="700" y="140" font-family="'PingFang SC', sans-serif" font-size="10.5" fill="#7C90AD">仅申请网络权限 · 断网离线自运行</text>
+
+    <rect x="686" y="154" width="232" height="52" rx="8" fill="#121B2B" stroke="rgba(229,164,70,.28)"/>
+    <text x="700" y="173" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#E5A446">60fps Canvas Engine</text>
+    <text x="700" y="189" font-family="'PingFang SC', sans-serif" font-size="11" fill="#7C90AD">3D 球/陀螺/晶格 · 建筑时钟 · 声纹</text>
+    <text x="700" y="202" font-family="'PingFang SC', sans-serif" font-size="10.5" fill="#7C90AD">零 shadowBlur · OLED ±2px 微移</text>
+
+    <rect x="686" y="216" width="232" height="42" rx="8" fill="#121B2B" stroke="rgba(79,209,197,.25)"/>
+    <text x="700" y="235" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#4FD1C5">NEKO-01 Physics Pet</text>
+    <text x="700" y="249" font-family="'PingFang SC', sans-serif" font-size="10.5" fill="#7C90AD">连续路由 · 第四面墙 · 摸头交互</text>
+
+    <!-- Arrows -->
+    <line x1="292" y1="122" x2="342" y2="122" stroke="#4FD1C5" stroke-width="1.8" marker-end="url(#arrCyan)"/>
+    <text x="317" y="114" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#7C90AD">HTTP</text>
+
+    <line x1="614" y1="182" x2="664" y2="182" stroke="#4FD1C5" stroke-width="1.8" marker-end="url(#arrCyan)"/>
+    <text x="639" y="174" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#4FD1C5">SSE</text>
+
+    <line x1="614" y1="236" x2="664" y2="236" stroke="#E5A446" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrAmber)"/>
+    <text x="639" y="228" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#E5A446">OTA</text>
+  </g>
+  <rect x=".5" y=".5" width="959" height="299" rx="13.5" fill="none" stroke="#1C2A45"/>
+</svg>

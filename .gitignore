@@ -1,0 +1,12 @@
+# Dependencies & OS
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+
+# Android build outputs & local signing keys (never commit private keystores)
+android/build/
+android/*.keystore
+android/*.jks
+dist/
