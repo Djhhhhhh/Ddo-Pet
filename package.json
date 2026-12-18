@@ -1,7 +1,7 @@
 {
   "name": "ddo-pet",
   "version": "1.1.0",
-  "description": "把闲置旧手机改造成极简桌搭展示屏的轻量小工具：提供电脑到手机的局域网单向消息推送、60fps 静态/微动态展示与免重装热更新",
+  "description": "开源轻量桌搭展示工具：用旧手机做极简桌搭屏，提供局域网单向消息推送，原生支持 Web 与 Vibe Coding 自由定制样式与能力",
   "license": "MIT",
   "private": false,
   "author": "Djhhhhhh",

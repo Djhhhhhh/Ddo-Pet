@@ -13,7 +13,7 @@
 
 <p align="center"><a href="../README.md">简体中文</a> · English</p>
 
-> **Ddo-Pet** is a lightweight desk-setup display tool: turn an old phone into a minimal landscape display with one-way message push from your computer — simple enough to customize however you like with Vibe Coding.
+> **Ddo-Pet** is an open-source, lightweight desk-setup display tool: use an old phone as a minimal landscape display with one-way message push from your computer. Built on a zero-build Web stack with live LAN hot reload, it supports direct Web usage and Vibe Coding so you can freely customize styles, themes, and capabilities.
 
 ---
 
