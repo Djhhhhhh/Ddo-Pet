@@ -17,6 +17,21 @@
 
 ---
 
+## Live Hardware Demo (Huawei Mate 10 Pro)
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="demo-xmas.gif" alt="Christmas theme demo" width="100%" /><br/>
+      <sub><b>Christmas Theme</b>: 3D wireframe tree + snow + Santa-hat NEKO-01</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="demo-amber.gif" alt="Tactical amber demo" width="100%" /><br/>
+      <sub><b>Default Amber Mode</b>: 3D core + one-way LAN message push</sub>
+    </td>
+  </tr>
+</table>
+
 ## What It Actually Does
 
 - **Minimal Desk-Setup Display**: Pure black OLED canvas with a crisp monospace clock, a rotating 3D wireframe centerpiece (sphere / gyro / lattice, or a pluggable Christmas tree + drifting snow), and a subtle wireframe cat (`NEKO-01`). Works offline too.

@@ -17,6 +17,21 @@
 
 ---
 
+## 实机效果（Mate 10 Pro 实拍）
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/demo-xmas.gif" alt="圣诞主题实机演示：3D 线框圣诞树 + 飘雪 + 戴圣诞帽小猫" width="100%" /><br/>
+      <sub><b>圣诞主题装配</b>：3D 线框圣诞树 + 飘雪 + 戴帽 NEKO-01</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/demo-amber.gif" alt="暗夜战术琥珀实机演示：3D 核心 + 电脑单向消息推送" width="100%" /><br/>
+      <sub><b>常规战术琥珀态</b>：3D 核心 + 电脑单向消息推送</sub>
+    </td>
+  </tr>
+</table>
+
 ## 核心能力
 
 - **开箱即用的桌搭画面**：纯黑 OLED 底色、极简数字时钟、左侧自转的 3D 线框图形（球体/陀螺环/晶格，可一键切换圣诞树 + 飘雪）与线框小猫 `NEKO-01`，断网也能离线运行。
